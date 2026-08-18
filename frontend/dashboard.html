@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Career Advisor</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: #f0f2f5;
+            display: block;
+            padding: 20px;
+        }
+        .dashboard-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        nav {
+            background: white;
+            padding: 15px 30px;
+            border-radius: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+        }
+        .user-info { display: flex; align-items: center; gap: 10px; }
+        .user-info i { font-size: 24px; color: #4A90E2; }
+        
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+            align-items: start;
+        }
+        
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+        }
+
+        /* Roadmap checklist styles */
+        .roadmap-step {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            background: #f8fbff;
+            border-left: 4px solid #4A90E2;
+            transition: all 0.3s;
+        }
+        .roadmap-step.done {
+            background: #f0fdf4;
+            border-left-color: #22c55e;
+            opacity: 0.75;
+        }
+        .roadmap-step.done .step-title { text-decoration: line-through; color: #aaa; }
+        .roadmap-step input[type="checkbox"] {
+            width: 20px; height: 20px; accent-color: #22c55e;
+            flex-shrink: 0; margin-top: 2px; cursor: pointer;
+        }
+        .step-title { font-weight: 600; color: #2d3748; margin-bottom: 4px; }
+        .step-desc  { font-size: 0.88rem; color: #718096; line-height: 1.5; }
+        
+        .card h2 { margin-bottom: 20px; color: #333; font-size: 1.5rem; display: flex; align-items: center; gap: 10px; }
+        .card h2 i { color: #4A90E2; }
+        
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 500; color: #555; }
+        .form-group textarea, .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            font-family: inherit;
+        }
+        
+        .results-section h3 { margin: 25px 0 15px; color: #444; border-bottom: 2px solid #f0f2f5; padding-bottom: 10px; }
+        
+        .recommendation-item {
+            background: #f8fbff;
+            border-left: 5px solid #4A90E2;
+            padding: 20px;
+            border-radius: 0 15px 15px 0;
+            margin-bottom: 15px;
+            transition: transform 0.3s;
+        }
+        .recommendation-item:hover { transform: translateX(5px); }
+        .recommendation-item h4 { color: #2c3e50; margin-bottom: 5px; display: flex; justify-content: space-between; }
+        .match-badge { background: #e1f0ff; color: #4A90E2; padding: 2px 10px; border-radius: 10px; font-size: 12px; }
+        
+        .course-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: #fff;
+            border: 1px solid #eee;
+            border-radius: 12px;
+            margin-bottom: 10px;
+        }
+        .course-info h5 { margin: 0; color: #333; }
+        .course-info span { font-size: 12px; color: #888; }
+        .platform-badge { background: #fef3c7; color: #92400e; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; }
+
+        .loading-spinner {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+        .loading-spinner i { font-size: 40px; color: #4A90E2; animation: spin 1s linear infinite; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        
+        .tag {
+            padding: 8px 15px;
+            background: #f0f2f5;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.3s;
+            user-select: none;
+        }
+        .tag:hover { background: #e2e8f0; }
+        .tag.selected {
+            background: #4A90E2;
+            color: white;
+            border-color: #4A90E2;
+        }
+        
+        #logoutBtn { background: #ff4757; border-color: #ff4757; padding: 8px 20px; color: white; border: none; border-radius: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <nav>
+            <div class="logo">
+                <h2 style="margin:0; color:#4A90E2;"><i class="fas fa-graduation-cap"></i> CareerAdvisor</h2>
+            </div>
+            <div class="user-info">
+                <i class="fas fa-user-circle"></i>
+                <span id="welcomeName">Welcome, User</span>
+                <button id="logoutBtn">Logout</button>
+            </div>
+        </nav>
+        
+        <div class="main-grid">
+            <div class="card">
+                <h2><i class="fas fa-user-edit"></i> Your Profile</h2>
+                <form id="profileForm">
+                    <div class="form-group">
+                        <label for="educationLevel">Highest Qualification</label>
+                        <select id="educationLevel" required style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 10px;">
+                            <option value="">Select Qualification</option>
+                            <option value="10th">10th Standard</option>
+                            <option value="12th">12th Standard</option>
+                            <option value="UG">Undergraduate (UG)</option>
+                            <option value="PG">Postgraduate (PG)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group" id="degreeGroup" style="display: none;">
+                        <label for="degree">Degree / Stream</label>
+                        <select id="degree" style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 10px;">
+                            <option value="">Select Degree</option>
+                            <option value="B.E">B.E (Bachelor of Engineering)</option>
+                            <option value="B.Tech">B.Tech (Bachelor of Technology)</option>
+                            <option value="B.Sc">B.Sc (Bachelor of Science)</option>
+                            <option value="B.Com">B.Com (Bachelor of Commerce)</option>
+                            <option value="B.A">B.A (Bachelor of Arts)</option>
+                            <option value="M.E">M.E (Master of Engineering)</option>
+                            <option value="M.Tech">M.Tech (Master of Technology)</option>
+                            <option value="M.Sc">M.Sc (Master of Science)</option>
+                            <option value="MBA">MBA (Master of Business Administration)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Select Your Skills</label>
+                        <div id="skillsTagContainer" style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;"></div>
+                        <input type="hidden" id="skills" />
+                    </div>
+
+                    <div class="form-group">
+                        <label>Select Your Interests</label>
+                        <div id="interestsTagContainer" style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;"></div>
+                        <input type="hidden" id="interests" />
+                    </div>
+                    <button type="submit" style="width: 100%; padding: 12px; background: #4A90E2; color: white; border: none; border-radius: 10px; cursor: pointer;">Get Recommendations</button>
+                </form>
+            </div>
+            
+            <div class="right-column" style="display: flex; flex-direction: column; gap: 30px;">
+
+                <!-- ── Committed Career Banner (hidden until career chosen) ── -->
+                <div class="card" id="selectedPathCard" style="display: none; background: linear-gradient(135deg, #4A90E2 0%, #63b3ed 100%); color: white;">
+                    <h2 style="color: white; margin-bottom: 10px;"><i class="fas fa-bullseye"></i> Your Committed Path</h2>
+                    <h3 id="committedPathName" style="margin: 0 0 8px; font-size: 1.8rem;"></h3>
+                    <p style="margin: 0 0 15px; opacity: 0.9;">You are on your way to success!</p>
+                    <button onclick="clearPath()" style="background: rgba(255,255,255,0.2); border: 1px solid white; color: white; padding: 8px 18px; border-radius: 10px; cursor: pointer; font-weight: 600;">Change Path</button>
+                </div>
+
+                <!-- ── Roadmap with Tick Boxes (hidden until career chosen) ── -->
+                <div class="card" id="roadmapCard" style="display: none;">
+                    <h2><i class="fas fa-map-marked-alt"></i> Your Learning Roadmap</h2>
+                    <p style="color:#718096; margin-bottom:20px; font-size:0.9rem;">Tick each step as you complete it — your progress is saved!</p>
+                    <div id="roadmapSteps"></div>
+                </div>
+
+                <!-- ── Skills to Learn (hidden until career chosen) ── -->
+                <div class="card" id="skillsCard" style="display: none;">
+                    <h2><i class="fas fa-tools"></i> Skills to Master</h2>
+                    <div id="skillsList" style="display: flex; flex-wrap: wrap; gap: 10px;"></div>
+                </div>
+
+                <!-- ── Getting Started (shown ONLY for new users, hidden once career chosen) ── -->
+                <div class="card" id="infoCard">
+                    <h2><i class="fas fa-info-circle"></i> Getting Started</h2>
+                    <p style="color: #666; line-height: 1.6;">
+                        Complete your profile by selecting your highest qualification, skills, and interests. Our AI will analyse your profile and give you:
+                    </p>
+                    <ul style="margin: 15px 0; padding-left: 20px; color: #555;">
+                        <li>Top career matches tailored to you</li>
+                        <li>Required skills for each path</li>
+                        <li>Step-by-step learning roadmap with tick boxes</li>
+                        <li>Recommended online courses</li>
+                    </ul>
+                    <p style="color: #888; font-style: italic; margin-top: 15px; border-top: 1px solid #eee; padding-top: 15px;">
+                        Click <strong>"Get Recommendations"</strong> to begin your personalised career journey.
+                    </p>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const API_URL = '/api';
+        const user = JSON.parse(localStorage.getItem('user'));
+
+        // ── Guard: redirect if not logged in ─────────────────────────────────
+        if (!user) { window.location.href = 'index.html'; return; }
+
+        // ── Show user name next to logout ─────────────────────────────────────
+        document.getElementById('welcomeName').textContent = `Welcome, ${user.name}`;
+        
+        // Free learning resources database
+        const freeResources = {
+            'Python': [
+                { name: 'Python.org Tutorials', url: 'https://docs.python.org/3/tutorial/' },
+                { name: 'CodeAcademy (Free)', url: 'https://www.codecademy.com/learn/learn-python-3' },
+                { name: 'W3Schools Python', url: 'https://www.w3schools.com/python/' }
+            ],
+            'Java': [
+                { name: 'Java Tutorials - Oracle', url: 'https://docs.oracle.com/javase/tutorial/' },
+                { name: 'W3Schools Java', url: 'https://www.w3schools.com/java/' },
+                { name: 'GeeksforGeeks Java', url: 'https://www.geeksforgeeks.org/java/' }
+            ],
+            'C++': [
+                { name: 'C++ Official', url: 'https://www.cplusplus.com/doc/tutorial/' },
+                { name: 'W3Schools C++', url: 'https://www.w3schools.com/cpp/' },
+                { name: 'GeeksforGeeks C++', url: 'https://www.geeksforgeeks.org/c-plus-plus/' }
+            ],
+            'JavaScript': [
+                { name: 'MDN Web Docs', url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide' },
+                { name: 'W3Schools JavaScript', url: 'https://www.w3schools.com/js/' },
+                { name: 'JavaScript.info', url: 'https://javascript.info/' }
+            ],
+            'React': [
+                { name: 'React Official Docs', url: 'https://react.dev' },
+                { name: 'freeCodeCamp React', url: 'https://www.freecodecamp.org/news/tag/react/' },
+                { name: 'Scrimba React Course', url: 'https://scrimba.com/learn/learnreact' }
+            ],
+            'SQL': [
+                { name: 'W3Schools SQL', url: 'https://www.w3schools.com/sql/' },
+                { name: 'Mode Analytics SQL', url: 'https://mode.com/sql-tutorial/' },
+                { name: 'Khan Academy SQL', url: 'https://www.khanacademy.org/computing/computer-programming/sql' }
+            ],
+            'Machine Learning': [
+                { name: 'Fast.ai', url: 'https://www.fast.ai/' },
+                { name: 'Google ML Crash Course', url: 'https://developers.google.com/machine-learning/crash-course' },
+                { name: 'Kaggle Learn', url: 'https://www.kaggle.com/learn' }
+            ],
+            'Data Analysis': [
+                { name: 'Khan Academy Stats', url: 'https://www.khanacademy.org/math/statistics-probability' },
+                { name: 'Kaggle Courses', url: 'https://www.kaggle.com/learn' },
+                { name: 'Google Analytics Academy', url: 'https://analytics.google.com/analytics/academy/' }
+            ],
+            'HTML/CSS': [
+                { name: 'MDN HTML Basics', url: 'https://developer.mozilla.org/en-US/docs/Learn/HTML/Introduction_to_HTML' },
+                { name: 'W3Schools HTML/CSS', url: 'https://www.w3schools.com/whatis/' },
+                { name: 'freeCodeCamp Web Dev', url: 'https://www.freecodecamp.org' }
+            ],
+            'Node.js': [
+                { name: 'Node.js Official', url: 'https://nodejs.org/en/docs/' },
+                { name: 'freeCodeCamp Node.js', url: 'https://www.freecodecamp.org/news/tag/node-js/' },
+                { name: 'Nodeschool.io', url: 'https://nodeschool.io/' }
+            ],
+            'Graphic Design': [
+                { name: 'Canva Design School', url: 'https://www.canva.com/designschool/' },
+                { name: 'Skillshare (Free Trial)', url: 'https://www.skillshare.com' },
+                { name: 'Figma Tutorials', url: 'https://www.figma.com/resources/learn-design/' }
+            ],
+            'Figma': [
+                { name: 'Figma Official Tutorials', url: 'https://www.figma.com/resources/learn-design/' },
+                { name: 'Figma YouTube Tutorials', url: 'https://www.youtube.com/c/Figmadesign' },
+                { name: 'Community Figma Resources', url: 'https://www.figma.com/community' }
+            ]
+        };
+        
+        
+
+        // Display recommended courses if available
+        function loadRecommendedCourses() {
+            const lastRecommendation = localStorage.getItem('lastRecommendation');
+            if (lastRecommendation) {
+                try {
+                    const data = JSON.parse(lastRecommendation);
+                    if (data.courses && data.courses.length > 0) {
+                        const coursesArea = document.getElementById('coursesArea');
+                        const coursesList = document.getElementById('coursesList');
+                        
+                        // Get unique courses and limit to top 8
+                        const uniqueCourses = [];
+                        const seenCourses = new Set();
+                        for (let course of data.courses) {
+                            if (!seenCourses.has(course.name)) {
+                                uniqueCourses.push(course);
+                                seenCourses.add(course.name);
+                                if (uniqueCourses.length >= 8) break;
+                            }
+                        }
+                        
+                        coursesList.innerHTML = uniqueCourses.map(course => `
+                            <div class="course-item" style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: #f8fbff; border-left: 4px solid #4A90E2; border-radius: 8px; margin-bottom: 10px;">
+                                <div style="flex: 1;">
+                                    <h5 style="margin: 0; color: #2d3748; font-size: 0.95rem;">${course.name}</h5>
+                                    <p style="margin: 4px 0 0; font-size: 0.85rem; color: #718096;">${course.skills}</p>
+                                </div>
+                                <span style="background: #e1f0ff; color: #4A90E2; padding: 4px 12px; border-radius: 6px; font-size: 0.75rem; font-weight: 600; white-space: nowrap; margin-left: 10px;">${course.platform}</span>
+                            </div>
+                        `).join('');
+                        
+                        coursesArea.style.display = 'block';
+                    }
+                } catch (error) {
+                    console.log('No recommendation data available yet');
+                }
+            }
+        }
+        
+        loadRecommendedCourses();
+        
+        // Dynamic Tag Lists
+        const defaultSkills = ["Python", "Java", "C++", "HTML/CSS", "JavaScript", "React", "Node.js", "SQL", "Machine Learning", "Data Analysis", "Graphic Design", "Figma", "Digital Marketing", "SEO", "Communication", "Public Speaking", "Project Management"];
+        const defaultInterests = ["Technology", "Coding", "Art & Design", "Marketing", "Business", "Finance", "Science", "Healthcare", "Education", "Social Work", "Gaming", "Photography", "Traveling", "Public Speaking"];
+
+
+
+
+        const skillsTagContainer = document.getElementById('skillsTagContainer');
+        const interestsTagContainer = document.getElementById('interestsTagContainer');
+        const skillsInput = document.getElementById('skills');
+        const interestsInput = document.getElementById('interests');
+
+        function createTags(list, container, inputField) {
+            container.innerHTML = ''; // Clear existing tags
+            list.forEach(item => {
+                const tag = document.createElement('div');
+                tag.className = 'tag';
+                tag.textContent = item;
+                tag.addEventListener('click', () => {
+                    tag.classList.toggle('selected');
+                    updateInputField(container, inputField);
+                });
+                container.appendChild(tag);
+            });
+        }
+
+
+        function updateInputField(container, inputField) {
+            const selectedTags = Array.from(container.querySelectorAll('.tag.selected')).map(t => t.textContent);
+            inputField.value = selectedTags.join(', ');
+        }
+
+        // Initial tag creation
+        createTags(defaultSkills, skillsTagContainer, skillsInput);
+        createTags(defaultInterests, interestsTagContainer, interestsInput);
+
+
+        const streams12th = {
+            'CS': {
+                name: '💻 Computer Science (CS)',
+                skills: ["Basic Programming (Python / C++ / Java)", "Logical Thinking", "Problem Solving", "Computer Fundamentals", "Basic HTML / CSS"],
+                interests: ["Coding", "Software Development", "Web Development", "App Development", "AI Basics"]
+            },
+            'PCB': {
+                name: '🧬 Biology (PCB)',
+                skills: ["Observation Skills", "Analytical Thinking", "Biology Fundamentals", "Research Basics", "Memorization Techniques"],
+                interests: ["Medicine", "Healthcare", "Research", "Pharmacy", "Biotechnology"]
+            },
+            'Commerce': {
+                name: '💼 Commerce',
+                skills: ["Accounting Basics", "MS Excel", "Financial Understanding", "Business Communication", "Numerical Ability"],
+                interests: ["Finance", "Banking", "Business", "Marketing", "Entrepreneurship"]
+            },
+            'Arts': {
+                name: '🎨 Arts',
+                skills: ["Communication Skills", "Writing Skills", "Creativity", "Public Speaking", "Critical Thinking"],
+                interests: ["Design", "Media", "Journalism", "Law", "Psychology"]
+            }
+        };
+
+        const eduSelect = document.getElementById('educationLevel');
+        const degreeGroup = document.getElementById('degreeGroup');
+        const degreeSelect = document.getElementById('degree');
+
+        const degreeOptions = {
+            '12th': [
+                { value: 'CS', text: '💻 Computer Science (CS)' },
+                { value: 'PCB', text: '🧬 Biology (PCB)' },
+                { value: 'Commerce', text: '💼 Commerce' },
+                { value: 'Arts', text: '🎨 Arts' }
+            ],
+            'UG': [
+                { value: 'B.E', text: 'B.E (Bachelor of Engineering)' },
+                { value: 'B.Tech', text: 'B.Tech (Bachelor of Technology)' },
+                { value: 'B.Sc', text: 'B.Sc (Bachelor of Science)' },
+                { value: 'B.Com', text: 'B.Com (Bachelor of Commerce)' },
+                { value: 'B.A', text: 'B.A (Bachelor of Arts)' },
+                { value: 'BBA', text: 'BBA (Bachelor of Business Administration)' },
+                { value: 'BCA', text: 'BCA (Bachelor of Computer Applications)' },
+                { value: 'B.Arch', text: 'B.Arch (Bachelor of Architecture)' },
+                { value: 'B.Pharm', text: 'B.Pharm (Bachelor of Pharmacy)' },
+                { value: 'MBBS', text: 'MBBS (Bachelor of Medicine, Bachelor of Surgery)' },
+                { value: 'LLB', text: 'LLB (Bachelor of Laws)' }
+            ],
+            'PG': [
+                { value: 'M.E', text: 'M.E (Master of Engineering)' },
+                { value: 'M.Tech', text: 'M.Tech (Master of Technology)' },
+                { value: 'M.Sc', text: 'M.Sc (Master of Science)' },
+                { value: 'MBA', text: 'MBA (Master of Business Administration)' },
+                { value: 'M.A', text: 'M.A (Master of Arts)' },
+                { value: 'MCA', text: 'MCA (Master of Computer Applications)' },
+                { value: 'M.Com', text: 'M.Com (Master of Commerce)' },
+                { value: 'M.D', text: 'M.D (Doctor of Medicine)' },
+                { value: 'M.S', text: 'M.S (Master of Surgery)' },
+                { value: 'LLM', text: 'LLM (Master of Laws)' },
+                { value: 'PhD', text: 'Ph.D (Doctor of Philosophy)' }
+            ]
+        };
+
+        eduSelect.addEventListener('change', () => {
+            const val = eduSelect.value;
+            const degreeLabel = document.querySelector('label[for="degree"]');
+            
+            // Clear current selections when education level changes
+            skillsInput.value = '';
+            interestsInput.value = '';
+
+            createTags(defaultSkills, skillsTagContainer, skillsInput);
+            createTags(defaultInterests, interestsTagContainer, interestsInput);
+            
+            if (val === 'UG' || val === 'PG' || val === '12th') {
+                degreeGroup.style.display = 'block';
+                degreeLabel.textContent = val === '12th' ? 'Select Stream' : `${val} Degree / Stream`;
+                degreeSelect.innerHTML = `<option value="">Select ${val === '12th' ? 'Stream' : val + ' Degree'}</option>`;
+                degreeOptions[val].forEach(opt => {
+                    const option = document.createElement('option');
+                    option.value = opt.value;
+                    option.textContent = opt.text;
+                    degreeSelect.appendChild(option);
+                });
+            } else {
+                degreeGroup.style.display = 'none';
+                degreeLabel.textContent = 'Degree / Stream';
+                degreeSelect.innerHTML = '<option value="">Select Degree</option>';
+            }
+        });
+
+        degreeSelect.addEventListener('change', () => {
+            const val = degreeSelect.value;
+            const eduVal = eduSelect.value;
+            
+            if (eduVal === '12th' && streams12th[val]) {
+                const streamData = streams12th[val];
+                
+                // Show ONLY stream-specific tags for a clean setup
+                createTags(streamData.skills, skillsTagContainer, skillsInput);
+                createTags(streamData.interests, interestsTagContainer, interestsInput);
+                
+                // Pre-select all of them
+                Array.from(skillsTagContainer.children).forEach(tag => tag.classList.add('selected'));
+                Array.from(interestsTagContainer.children).forEach(tag => tag.classList.add('selected'));
+                
+                updateInputField(skillsTagContainer, skillsInput);
+                updateInputField(interestsTagContainer, interestsInput);
+            }
+        });
+
+        // Prefill form if data exists
+        if (user.skills) {
+            skillsInput.value = user.skills;
+            const skills = user.skills.split(',').map(s => s.trim());
+            Array.from(skillsTagContainer.children).forEach(tag => {
+                if (skills.includes(tag.textContent)) tag.classList.add('selected');
+            });
+        }
+        if (user.interests) {
+            interestsInput.value = user.interests;
+            const interests = user.interests.split(',').map(s => s.trim());
+            Array.from(interestsTagContainer.children).forEach(tag => {
+                if (interests.includes(tag.textContent)) tag.classList.add('selected');
+            });
+        }
+
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            localStorage.removeItem('user');
+            window.location.href = 'index.html';
+        });
+
+        // ── Roadmap steps per career (from dataset patterns) ─────────────────
+        const roadmapData = {
+            default: [
+                { title: 'Build Your Foundation', desc: 'Learn the core concepts and fundamentals of your chosen field through free online resources.' },
+                { title: 'Complete an Online Course', desc: 'Enrol in a structured course on Coursera, Udemy, or edX related to your career.' },
+                { title: 'Work on Real Projects', desc: 'Build 2–3 portfolio projects that demonstrate your skills practically.' },
+                { title: 'Get Certified', desc: 'Earn a recognised certification relevant to your career path.' },
+                { title: 'Network & Apply', desc: 'Update your LinkedIn, connect with professionals, and start applying for roles.' }
+            ],
+            'Data Scientist': [
+                { title: 'Learn Python & Statistics', desc: 'Master Python basics and key statistical concepts (mean, variance, probability).' },
+                { title: 'Study Machine Learning', desc: 'Complete Andrew Ng\'s ML course on Coursera or fast.ai.' },
+                { title: 'Practice with Real Datasets', desc: 'Work on Kaggle competitions and public datasets.' },
+                { title: 'Build an End-to-End Project', desc: 'Create a full data pipeline — data collection → model → visualisation.' },
+                { title: 'Apply for Internships / Jobs', desc: 'Polish your GitHub and apply for Data Science roles on LinkedIn & Naukri.' }
+            ],
+            'Software Engineer': [
+                { title: 'Master DSA', desc: 'Study Data Structures & Algorithms on LeetCode or GeeksforGeeks.' },
+                { title: 'Pick a Tech Stack', desc: 'Choose Java/Python/JavaScript and learn frameworks (Spring, React, Node).' },
+                { title: 'Build Projects', desc: 'Create full-stack applications and push them to GitHub.' },
+                { title: 'Contribute to Open Source', desc: 'Pick beginner-friendly GitHub issues to gain real-world experience.' },
+                { title: 'Crack Interviews', desc: 'Practice mock interviews on Pramp or Interviewing.io.' }
+            ],
+            'UX Designer': [
+                { title: 'Learn Design Principles', desc: 'Study typography, colour theory, and UI fundamentals (free on Canva Design School).' },
+                { title: 'Master Figma', desc: 'Complete Figma\'s free tutorials and build your first prototype.' },
+                { title: 'Conduct User Research', desc: 'Run 5 user interviews and document your findings.' },
+                { title: 'Build a Portfolio', desc: 'Create 3 case studies showcasing your design thinking process.' },
+                { title: 'Apply for Junior Roles', desc: 'Share your portfolio on Dribbble and Behance and apply for UX roles.' }
+            ],
+            'Digital Marketer': [
+                { title: 'Learn SEO Basics', desc: 'Complete Google\'s free Digital Marketing course and Moz SEO beginner guide.' },
+                { title: 'Master Social Media Marketing', desc: 'Study Facebook Ads, Instagram marketing, and content strategy.' },
+                { title: 'Create a Blog / Personal Brand', desc: 'Start a niche blog or social account to practice skills live.' },
+                { title: 'Get Google Analytics Certified', desc: 'Free certification from Google Skillshop.' },
+                { title: 'Run a Campaign', desc: 'Manage a real paid ad campaign with a small budget to gain experience.' }
+            ],
+            'Financial Analyst': [
+                { title: 'Learn Excel & Financial Modelling', desc: 'Master Excel formulas, pivot tables, and basic financial models.' },
+                { title: 'Study Accounting Principles', desc: 'Learn P&L, balance sheets, and cash flow statements.' },
+                { title: 'Complete CFA Level 1 Prep', desc: 'Start CFA prep material to build credibility.' },
+                { title: 'Analyse Real Companies', desc: 'Pick 3 listed companies and create your own investment analysis reports.' },
+                { title: 'Apply for Analyst Roles', desc: 'Target finance internships and analyst positions on LinkedIn.' }
+            ]
+        };
+
+        // ── Load committed career on page load ────────────────────────────────
+        function loadCommittedCareer() {
+            const chosen = localStorage.getItem('selectedCareerPath');
+            if (!chosen) return;  // New user — show only info card
+
+            // Hide info card for returning users who already chose
+            document.getElementById('infoCard').style.display = 'none';
+
+            // Show committed path banner
+            document.getElementById('selectedPathCard').style.display = 'block';
+            document.getElementById('committedPathName').textContent = chosen;
+
+            // Show skills card
+            const rec = JSON.parse(localStorage.getItem('lastRecommendation') || '{}');
+            const matchedCareer = (rec.recommendations || []).find(r => r.name === chosen);
+            if (matchedCareer) {
+                document.getElementById('skillsCard').style.display = 'block';
+                const skillsList = document.getElementById('skillsList');
+                skillsList.innerHTML = '';
+                
+                const youtubeResources = {
+                    'Python': 'https://www.youtube.com/watch?v=rfscVS0vtbw',
+                    'Java': 'https://www.youtube.com/watch?v=grEKMHGYyns',
+                    'C++': 'https://www.youtube.com/watch?v=vLnPwxZdW4Y',
+                    'HTML/CSS': 'https://www.youtube.com/watch?v=mU6anWqOD1g',
+                    'JavaScript': 'https://www.youtube.com/watch?v=PkZNo7MFNFg',
+                    'React': 'https://www.youtube.com/watch?v=bMknfKXIFA8',
+                    'Node.js': 'https://www.youtube.com/watch?v=TlB_eWDSMt4',
+                    'SQL': 'https://www.youtube.com/watch?v=HXV3zeQKqGY',
+                    'Machine Learning': 'https://www.youtube.com/watch?v=GwIo3gToViM',
+                    'Data Analysis': 'https://www.youtube.com/watch?v=r-uOLxNrNk8',
+                    'Graphic Design': 'https://www.youtube.com/watch?v=Vl8dF965fOM',
+                    'Figma': 'https://www.youtube.com/watch?v=FTFaQWZBqA8',
+                    'Digital Marketing': 'https://www.youtube.com/watch?v=nU-IIX3WntU',
+                    'SEO': 'https://www.youtube.com/watch?v=xsVTqzratPs',
+                    'Communication': 'https://www.youtube.com/watch?v=HAnw168huqA',
+                    'Public Speaking': 'https://www.youtube.com/watch?v=tShavGuo0_E',
+                    'Project Management': 'https://www.youtube.com/watch?v=nK8zZcKxJj0'
+                };
+
+                matchedCareer.required_skills.split(',').forEach(skill => {
+                    const trimmed = skill.trim();
+                    const ytLink = youtubeResources[trimmed] || `https://www.youtube.com/results?search_query=${encodeURIComponent(trimmed + ' course')}`;
+                    
+                    const tag = document.createElement('a');
+                    tag.href = ytLink;
+                    tag.target = '_blank';
+                    tag.style.cssText = 'background:#e1f0ff;color:#4A90E2;padding:8px 18px;border-radius:20px;font-size:0.85rem;font-weight:600;border:1px solid #b3d4f8;text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:all 0.3s;';
+                    tag.innerHTML = `<i class="fab fa-youtube" style="color:#ff0000;font-size:1rem;"></i> ${trimmed}`;
+                    tag.onmouseover = function() { this.style.background = '#d0e7ff'; };
+                    tag.onmouseout = function() { this.style.background = '#e1f0ff'; };
+                    skillsList.appendChild(tag);
+                });
+            }
+
+            // Show roadmap with tick boxes
+            document.getElementById('roadmapCard').style.display = 'block';
+            const steps = roadmapData[chosen] || roadmapData['default'];
+            const savedTicks = JSON.parse(localStorage.getItem('roadmapTicks_' + chosen) || '{}');
+            const container = document.getElementById('roadmapSteps');
+            container.innerHTML = '';
+            steps.forEach((step, i) => {
+                const done = !!savedTicks[i];
+                const div = document.createElement('div');
+                div.className = 'roadmap-step' + (done ? ' done' : '');
+                div.innerHTML = `
+                    <input type="checkbox" id="step_${i}" ${done ? 'checked' : ''}>
+                    <div>
+                        <div class="step-title">Step ${i+1}: ${step.title}</div>
+                        <div class="step-desc">${step.desc}</div>
+                    </div>`;
+                div.querySelector('input').addEventListener('change', function() {
+                    savedTicks[i] = this.checked;
+                    localStorage.setItem('roadmapTicks_' + chosen, JSON.stringify(savedTicks));
+                    div.classList.toggle('done', this.checked);
+                });
+                container.appendChild(div);
+            });
+        }
+
+        function clearPath() {
+            localStorage.removeItem('selectedCareerPath');
+            localStorage.removeItem('lastRecommendation');
+            window.location.reload();
+        }
+
+        loadCommittedCareer();
+
+        // ── Form submit ───────────────────────────────────────────────────────
+        document.getElementById('profileForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const skills = skillsInput.value;
+            const interests = interestsInput.value;
+            const education = degreeSelect.value || eduSelect.value;
+            
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Analyzing...';
+            try {
+                await fetch(`${API_URL}/profile/update`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user_id: user.id, skills, interests, education })
+                });
+
+                // Update local storage user object
+                user.skills = skills;
+                user.interests = interests;
+                user.education = education;
+                localStorage.setItem('user', JSON.stringify(user));
+
+                const response = await fetch(`${API_URL}/recommend`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user_id: user.id })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    localStorage.setItem('lastRecommendation', JSON.stringify(data));
+                    window.location.href = 'career-recommendation.html';
+                } else {
+                    alert(data.message || 'Failed to get recommendations');
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Get Recommendations';
+                }
+                
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Failed to get recommendations. Ensure backend is running.');
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Get Recommendations';
+            }
+        });
+    });
+    </script>
+</body>
+</html>

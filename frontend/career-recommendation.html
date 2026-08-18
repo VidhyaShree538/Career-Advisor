@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Career Recommendation - Career Advisor</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+            font-family: 'Inter', sans-serif;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            padding: 50px;
+            border-radius: 40px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.12);
+            animation: slideUp 0.8s ease-out;
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+        .header h1 {
+            color: #1a1a1a;
+            font-size: 2.8rem;
+            margin-bottom: 12px;
+        }
+        .header p {
+            color: #718096;
+            font-size: 1.15rem;
+        }
+        .career-card {
+            background: #ffffff;
+            border: 1px solid #edf2f7;
+            border-radius: 30px;
+            padding: 35px;
+            margin-bottom: 35px;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.02);
+        }
+        .career-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(74, 144, 226, 0.15);
+            border-color: #4A90E2;
+        }
+        .career-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+        }
+        .career-title-group h3 {
+            font-size: 1.8rem;
+            color: #2d3748;
+            margin: 0 0 8px 0;
+        }
+        .match-score {
+            background: #e1f0ff;
+            color: #4A90E2;
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 700;
+        }
+        .career-desc {
+            color: #4a5568;
+            line-height: 1.8;
+            font-size: 1.05rem;
+            margin-bottom: 25px;
+        }
+        .section-subtitle {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #a0aec0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+            display: block;
+        }
+        .skills-tag-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+        .skill-tag {
+            background: #f7fafc;
+            color: #2d3748;
+            padding: 6px 16px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .courses-embedded {
+            background: #f8fafc;
+            border-radius: 20px;
+            padding: 25px;
+            border: 1px dashed #cbd5e0;
+        }
+        .course-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #edf2f7;
+        }
+        .course-item:last-child { border-bottom: none; }
+        .course-info h5 { margin: 0 0 5px 0; font-size: 1.05rem; color: #2d3748; }
+        .course-info p { margin: 0; font-size: 0.85rem; color: #718096; }
+        .platform-badge {
+            background: #fff;
+            color: #4A90E2;
+            padding: 5px 12px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.75rem;
+            border: 1px solid #e1f0ff;
+        }
+
+        .actions {
+            margin-top: 60px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+        .btn {
+            padding: 18px 45px;
+            border-radius: 20px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.1rem;
+        }
+        .btn-roadmap {
+            background: #4A90E2;
+            color: white;
+            box-shadow: 0 15px 35px rgba(74, 144, 226, 0.3);
+        }
+        .btn-roadmap:hover {
+            background: #357ABD;
+            transform: translateY(-3px);
+            box-shadow: 0 20px 45px rgba(74, 144, 226, 0.4);
+        }
+        .btn-select {
+            background: #4A90E2;
+            color: white;
+            border: none;
+            width: 100%;
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+        .btn-select:hover {
+            background: #357ABD;
+            transform: translateY(-2px);
+        }
+        .btn-back {
+            color: #718096;
+            font-weight: 600;
+            margin-top: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .container { padding: 30px; }
+            .header h1 { font-size: 2rem; }
+            .career-header { flex-direction: column; }
+            .match-score { margin-top: 10px; align-self: flex-start; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Personalized Career Paths</h1>
+            <p>Based on your profile, we've identified the best opportunities for your growth.</p>
+        </div>
+
+        <div id="careerList">
+            <!-- Career cards will be injected here -->
+        </div>
+
+        <div class="actions">
+            <a href="dashboard.html" class="btn-back">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </a>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const data = JSON.parse(localStorage.getItem('lastRecommendation'));
+            if (!data) {
+                window.location.href = 'dashboard.html';
+                return;
+            }
+
+            const careerList = document.getElementById('careerList');
+            
+            if (!data.recommendations || data.recommendations.length === 0) {
+                careerList.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: #718096;">
+                        <i class="fas fa-search" style="font-size: 3rem; margin-bottom: 20px; opacity: 0.5;"></i>
+                        <h3>No specific matches found</h3>
+                        <p>Try adding more detailed skills (like "Python", "Genetics", or "Analysis") in your dashboard to help the AI find the best path for you.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            data.recommendations.forEach(career => {
+                if (career.match_score === 0) return;
+                
+                const card = document.createElement('div');
+                card.className = 'career-card';
+                
+                // Filter courses relevant to this career
+                const relevantCourses = data.courses.filter(course => {
+                    const careerSkills = career.required_skills.toLowerCase();
+                    const courseSkills = course.skills.toLowerCase();
+                    return courseSkills.split(',').some(s => careerSkills.includes(s.trim()));
+                });
+
+                // Generate a unique premium gradient banner based on the career name
+                let hash = 0;
+                for (let i = 0; i < career.name.length; i++) {
+                    hash = career.name.charCodeAt(i) + ((hash << 5) - hash);
+                }
+                const hue1 = Math.abs(hash % 360);
+                const hue2 = (hue1 + 40) % 360;
+                const gradient = `linear-gradient(135deg, hsl(${hue1}, 85%, 65%), hsl(${hue2}, 85%, 45%))`;
+
+                card.innerHTML = `
+                    <div style="width: 100%; height: 160px; border-radius: 20px; margin-bottom: 25px; background: ${gradient}; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 0 20px rgba(0,0,0,0.1); transition: transform 0.3s;" onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='translateY(0)'">
+                        <i class="fas fa-rocket" style="font-size: 4rem; color: white; opacity: 0.9; text-shadow: 0 4px 10px rgba(0,0,0,0.2);"></i>
+                    </div>
+                    <div class="career-header">
+                        <div class="career-title-group">
+                            <h3>${career.name}</h3>
+                            <div style="margin-top: 5px;">
+                                <span style="background: #e6fffa; color: #38b2ac; padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; border: 1px solid #b2f5ea;">
+                                    <i class="fas fa-chart-line"></i> ${career.job_outlook}
+                                </span>
+                            </div>
+                        </div>
+                        <span class="match-score">${career.match_score}% Match</span>
+                    </div>
+                    
+                    <p class="career-desc">${career.description}</p>
+                    
+                    <div style="margin-bottom: 25px;">
+                        <span class="section-subtitle">Core Responsibilities</span>
+                        <p style="color: #4a5568; font-size: 0.95rem; line-height: 1.6; margin: 0;">${career.responsibilities}</p>
+                    </div>
+                    
+                    <span class="section-subtitle">Required Expertise</span>
+                    <div class="skills-tag-container">
+                        ${career.required_skills.split(',').map(skill => `
+                            <span class="skill-tag">${skill.trim()}</span>
+                        `).join('')}
+                    </div>
+                    
+                    <div class="courses-embedded">
+                        <span class="section-subtitle" style="color: #4A90E2;">Recommended Learning</span>
+                        ${relevantCourses.length > 0 ? relevantCourses.map(course => `
+                            <div class="course-item">
+                                <div class="course-info">
+                                    <h5>${course.name}</h5>
+                                    <p>Focus: ${course.skills}</p>
+                                </div>
+                                <span class="platform-badge">${course.platform}</span>
+                            </div>
+                        `).join('') : '<p style="color: #a0aec0; font-size: 0.9rem; margin: 0;">Explore general courses on Coursera/Udemy to build a foundation.</p>'}
+                    </div>
+                    <button class="btn-select" onclick="selectCareer('${career.name}')">
+                        <i class="fas fa-check-circle"></i> Select This Career
+                    </button>
+                `;
+                careerList.appendChild(card);
+            });
+        });
+
+        function selectCareer(careerName) {
+            localStorage.setItem('selectedCareerPath', careerName);
+            alert(`You have selected: ${careerName}\n\nStart learning and building your skills!`);
+            window.location.href = 'dashboard.html';
+        }
+    </script>
+</body>
+</html>

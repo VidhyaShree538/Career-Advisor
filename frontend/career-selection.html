@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Select Your Path - Career Advisor</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            font-family: 'Inter', sans-serif;
+            color: white;
+        }
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            text-align: center;
+        }
+        .header { margin-bottom: 50px; }
+        .header h1 { font-size: 3rem; font-weight: 800; margin-bottom: 10px; }
+        .header p { font-size: 1.2rem; opacity: 0.9; }
+        
+        .selection-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        .selection-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 0;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .selection-card:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-10px);
+            border-color: rgba(255, 255, 255, 0.5);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+        }
+        
+        .card-content {
+            padding: 25px 20px;
+        }
+        
+        .selection-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: white;
+            font-weight: 600;
+        }
+        
+        .selection-card .match {
+            font-weight: 700;
+            color: #48bb78;
+            background: rgba(72, 187, 120, 0.1);
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            border: 1px solid rgba(72, 187, 120, 0.3);
+        }
+
+        .details-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .details-modal.show {
+            display: flex;
+        }
+
+        .details-content {
+            background: white;
+            color: #333;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 700px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            animation: slideUp 0.4s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: #666;
+            font-size: 1.8rem;
+            cursor: pointer;
+            float: right;
+            margin-top: -10px;
+        }
+
+        .close-btn:hover { color: #333; }
+
+        .details-header h2 {
+            color: #2c5364;
+            font-size: 2rem;
+            margin-bottom: 10px;
+            margin-top: 0;
+        }
+
+        .details-header .match-badge {
+            background: #48bb78;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+
+        .learning-section {
+            text-align: left;
+            margin-top: 30px;
+            border-top: 2px solid #eee;
+            padding-top: 20px;
+        }
+
+        .learning-section h3 {
+            color: #2c5364;
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .skill-item {
+            background: #f8fbff;
+            border-left: 4px solid #48bb78;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .skill-name {
+            font-weight: 600;
+            color: #2c5364;
+            margin-bottom: 8px;
+            font-size: 1.05rem;
+        }
+
+        .resource-link {
+            display: inline-block;
+            background: #48bb78;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-right: 8px;
+            margin-bottom: 8px;
+            transition: background 0.3s;
+        }
+
+        .resource-link:hover {
+            background: #38a169;
+        }
+
+        .btn-confirm {
+            background: #48bb78;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 30px;
+            width: 100%;
+            transition: background 0.3s;
+        }
+
+        .btn-confirm:hover {
+            background: #38a169;
+        }
+
+        .btn-back {
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            opacity: 0.8;
+            transition: opacity 0.3s;
+            display: inline-block;
+            margin-top: 20px;
+        }
+        .btn-back:hover { opacity: 1; }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+            100% { transform: scale(1); }
+        }
+        .selected-animation {
+            animation: pulse 0.5s ease-in-out;
+            border-color: #48bb78 !important;
+            box-shadow: 0 0 30px rgba(72, 187, 120, 0.4) !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Commit to Your Future</h1>
+            <p>Based on your results, which path resonates with you the most?</p>
+        </div>
+
+        <div class="selection-grid" id="selectionGrid">
+            <!-- Options will be injected here -->
+        </div>
+
+        <a href="career-recommendation.html" class="btn-back">
+            <i class="fas fa-arrow-left"></i> Rethink My Options
+        </a>
+    </div>
+
+    <!-- Career Details Modal -->
+    <div class="details-modal" id="detailsModal">
+        <div class="details-content">
+            <button class="close-btn" onclick="closeModal()">&times;</button>
+            <div class="details-header">
+                <h2 id="careerTitle">Career Name</h2>
+                <div class="match-badge" id="matchBadge">85% Match</div>
+                <p id="careerDesc" style="color: #666; line-height: 1.6; margin-top: 15px;"></p>
+            </div>
+
+            <div class="learning-section">
+                <h3><i class="fas fa-book"></i> Things to Learn</h3>
+                <div id="learningResources"></div>
+            </div>
+
+            <button class="btn-confirm" onclick="confirmSelection()">
+                <i class="fas fa-check"></i> Commit to This Path
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Free learning resources database
+        const freeResources = {
+            'Python': [
+                { name: 'Python.org Tutorials', url: 'https://docs.python.org/3/tutorial/' },
+                { name: 'CodeAcademy (Free)', url: 'https://www.codecademy.com/learn/learn-python-3' },
+                { name: 'W3Schools Python', url: 'https://www.w3schools.com/python/' }
+            ],
+            'Java': [
+                { name: 'Java Tutorials - Oracle', url: 'https://docs.oracle.com/javase/tutorial/' },
+                { name: 'W3Schools Java', url: 'https://www.w3schools.com/java/' },
+                { name: 'GeeksforGeeks Java', url: 'https://www.geeksforgeeks.org/java/' }
+            ],
+            'C++': [
+                { name: 'C++ Official', url: 'https://www.cplusplus.com/doc/tutorial/' },
+                { name: 'W3Schools C++', url: 'https://www.w3schools.com/cpp/' },
+                { name: 'GeeksforGeeks C++', url: 'https://www.geeksforgeeks.org/c-plus-plus/' }
+            ],
+            'JavaScript': [
+                { name: 'MDN Web Docs', url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide' },
+                { name: 'W3Schools JavaScript', url: 'https://www.w3schools.com/js/' },
+                { name: 'JavaScript.info', url: 'https://javascript.info/' }
+            ],
+            'React': [
+                { name: 'React Official Docs', url: 'https://react.dev' },
+                { name: 'freeCodeCamp React', url: 'https://www.freecodecamp.org/news/tag/react/' },
+                { name: 'Scrimba React Course', url: 'https://scrimba.com/learn/learnreact' }
+            ],
+            'SQL': [
+                { name: 'W3Schools SQL', url: 'https://www.w3schools.com/sql/' },
+                { name: 'Mode Analytics SQL', url: 'https://mode.com/sql-tutorial/' },
+                { name: 'Khan Academy SQL', url: 'https://www.khanacademy.org/computing/computer-programming/sql' }
+            ],
+            'Machine Learning': [
+                { name: 'Fast.ai', url: 'https://www.fast.ai/' },
+                { name: 'Google ML Crash Course', url: 'https://developers.google.com/machine-learning/crash-course' },
+                { name: 'Kaggle Learn', url: 'https://www.kaggle.com/learn' }
+            ],
+            'Data Analysis': [
+                { name: 'Khan Academy Stats', url: 'https://www.khanacademy.org/math/statistics-probability' },
+                { name: 'Kaggle Courses', url: 'https://www.kaggle.com/learn' },
+                { name: 'Google Analytics Academy', url: 'https://analytics.google.com/analytics/academy/' }
+            ],
+            'HTML/CSS': [
+                { name: 'MDN HTML Basics', url: 'https://developer.mozilla.org/en-US/docs/Learn/HTML/Introduction_to_HTML' },
+                { name: 'W3Schools HTML/CSS', url: 'https://www.w3schools.com/whatis/' },
+                { name: 'freeCodeCamp Web Dev', url: 'https://www.freecodecamp.org' }
+            ],
+            'Node.js': [
+                { name: 'Node.js Official', url: 'https://nodejs.org/en/docs/' },
+                { name: 'freeCodeCamp Node.js', url: 'https://www.freecodecamp.org/news/tag/node-js/' },
+                { name: 'Nodeschool.io', url: 'https://nodeschool.io/' }
+            ],
+            'Graphic Design': [
+                { name: 'Canva Design School', url: 'https://www.canva.com/designschool/' },
+                { name: 'Skillshare (Free Trial)', url: 'https://www.skillshare.com' },
+                { name: 'Figma Tutorials', url: 'https://www.figma.com/resources/learn-design/' }
+            ],
+            'Figma': [
+                { name: 'Figma Official Tutorials', url: 'https://www.figma.com/resources/learn-design/' },
+                { name: 'Figma YouTube Tutorials', url: 'https://www.youtube.com/c/Figmadesign' },
+                { name: 'Community Figma Resources', url: 'https://www.figma.com/community' }
+            ],
+            'Digital Marketing': [
+                { name: 'Google Digital Garage', url: 'https://learndigital.withgoogle.com/' },
+                { name: 'Hubspot Academy', url: 'https://academy.hubspot.com/' },
+                { name: 'Mailchimp Resources', url: 'https://mailchimp.com/resources/' }
+            ],
+            'SEO': [
+                { name: 'Google Search Central', url: 'https://developers.google.com/search' },
+                { name: 'Moz Beginner Guide', url: 'https://moz.com/beginners-guide-to-seo' },
+                { name: 'SEMrush Academy', url: 'https://www.semrush.com/academy/' }
+            ],
+            'Communication Skills': [
+                { name: 'TED-Ed Videos', url: 'https://www.ted.com/edx' },
+                { name: 'Coursera Communication', url: 'https://www.coursera.org/search?query=communication' },
+                { name: 'Khan Academy Writing', url: 'https://www.khanacademy.org/humanities/grammar' }
+            ],
+            'Project Management': [
+                { name: 'Project Management Institute', url: 'https://www.pmi.org/learning' },
+                { name: 'Coursera Project Management', url: 'https://www.coursera.org/learn/project-management' },
+                { name: 'asana Resources', url: 'https://asana.com/resources' }
+            ]
+        };
+
+        let selectedCareer = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const data = JSON.parse(localStorage.getItem('lastRecommendation'));
+            
+            console.log('lastRecommendation data:', data); // Debug log
+            
+            if (!data || !data.recommendations || data.recommendations.length === 0) {
+                console.log('No recommendations found, redirecting to dashboard');
+                alert('No career recommendations found. Please complete the recommendation process first.');
+                window.location.href = 'dashboard.html';
+                return;
+            }
+
+            const grid = document.getElementById('selectionGrid');
+            
+            console.log('Number of careers:', data.recommendations.length);
+            
+            data.recommendations.forEach((career, index) => {
+                console.log(`Creating card for: ${career.name}`);
+                
+                const card = document.createElement('div');
+                card.className = 'selection-card';
+                
+                card.innerHTML = `
+                    <div class="card-content" style="display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 180px; text-align: center;">
+                        <h3 style="margin-bottom: 20px; font-size: 1.6rem;">${career.name}</h3>
+                        <span class="match" style="font-size: 1.1rem; padding: 8px 20px;">${career.match_score}% Match</span>
+                    </div>
+                `;
+                
+                card.onclick = () => {
+                    console.log('Career clicked:', career.name);
+                    showCareerDetails(career);
+                };
+                grid.appendChild(card);
+            });
+            
+            console.log('Careers rendered successfully');
+        });
+
+        function showCareerDetails(career) {
+            selectedCareer = career;
+            
+            // Populate details
+            document.getElementById('careerTitle').textContent = career.name;
+            document.getElementById('matchBadge').textContent = `${career.match_score}% Match`;
+            document.getElementById('careerDesc').textContent = career.description;
+            
+            // Create learning resources section
+            const learningDiv = document.getElementById('learningResources');
+            learningDiv.innerHTML = '';
+            
+            const skills = career.required_skills.split(',').map(s => s.trim());
+            
+            skills.forEach(skill => {
+                const skillItem = document.createElement('div');
+                skillItem.className = 'skill-item';
+                
+                const resources = freeResources[skill] || [
+                    { name: 'Search on YouTube', url: `https://www.youtube.com/results?search_query=${encodeURIComponent(skill + ' tutorials')}` }
+                ];
+                
+                const resourceLinks = resources.map(res => 
+                    `<a href="${res.url}" target="_blank" class="resource-link">
+                        <i class="fas fa-link"></i> ${res.name}
+                    </a>`
+                ).join('');
+                
+                skillItem.innerHTML = `
+                    <div class="skill-name">📚 ${skill}</div>
+                    <div>${resourceLinks}</div>
+                `;
+                
+                learningDiv.appendChild(skillItem);
+            });
+            
+            // Show modal
+            document.getElementById('detailsModal').classList.add('show');
+        }
+
+        function closeModal() {
+            document.getElementById('detailsModal').classList.remove('show');
+            selectedCareer = null;
+        }
+
+        function confirmSelection() {
+            if (selectedCareer) {
+                const card = event.target.closest('.details-modal').previousElementSibling;
+                
+                // Trigger selection animation effect
+                setTimeout(() => {
+                    localStorage.setItem('selectedCareerPath', selectedCareer.name);
+                    closeModal();
+                    window.location.href = 'dashboard.html?selected=true';
+                }, 300);
+            }
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('detailsModal').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('detailsModal')) {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>
